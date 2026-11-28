@@ -343,7 +343,7 @@ const LIB={
  legraise:{n:"Asılı bacak kaldırma",id:"Hanging_Leg_Raise",g:"karin",tip:"vucut",en:"hanging leg raise",ip:"Sallanmadan, karınla kaldır"}
 };
 const COP=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
-const SURUM="2026-11-26 21:17";
+const SURUM="2026-11-28 20:01";
 const surumYazi=()=>{const [g,sa]=SURUM.split(" ");const [y,m,d]=g.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})+" "+sa};
 const DMB=[1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40];
 const WD=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
@@ -1107,7 +1107,10 @@ document.addEventListener("click",async ev=>{
   if(a==="onayEvet"){ONAYP=ONAY;ONAY=null;onayKapat();return}
   if(a==="git")return git(b.dataset.v);
   if(a==="gunSec"){V.gun=b.dataset.id;ciz(true);return}
-  if(a==="basla"){V.acik=b.dataset.ex||null;git("ant");kartaKaydir();return}
+  if(a==="basla"){V.acik=b.dataset.ex||null;
+    /* süre "Antrenmanı başlat"a basınca başlar; set girilmezse boş kayıt Bitir'de ya da ertesi gün silinir */
+    if(!b.dataset.ex&&!aktif()&&gunBul(V.gun)){const s=seansAc(V.gun);kaydet(["main","s/"+s.sid])}
+    git("ant");kartaKaydir();return}
   if(a==="kartKapat"){V.acik="-";ciz(true);return}
   if(a==="ac"){V.acik=b.dataset.ex;ciz(true);kartaKaydir();return}
   if(a==="foto")return fotoAc(b.dataset.k);
