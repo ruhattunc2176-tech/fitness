@@ -343,7 +343,7 @@ const LIB={
  legraise:{n:"Asılı bacak kaldırma",id:"Hanging_Leg_Raise",g:"karin",tip:"vucut",en:"hanging leg raise",ip:"Sallanmadan, karınla kaldır"}
 };
 const COP=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
-const SURUM="2026-11-28 20:01";
+const SURUM="2026-11-28 20:18";
 const surumYazi=()=>{const [g,sa]=SURUM.split(" ");const [y,m,d]=g.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})+" "+sa};
 const DMB=[1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40];
 const WD=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
@@ -1064,10 +1064,15 @@ function fotoAc(k){const L=LIB[k],B=BILGI[k],p=$("perde");
   p.hidden=false;history.pushState({v:V.v,perde:1},"")}
 
 /* ---------- dinlenme ---------- */
+/* dinlenme sayacı bitiş ANINI saklar: uygulama arka plana atılsa ya da kapatılıp açılsa da kalan süre doğru hesaplanır */
 let D=null,DI=null;
-function dinlen(sn){D={son:Date.now()+sn*1000,top:sn};dCiz();clearInterval(DI);DI=setInterval(dCiz,250)}
-function dCiz(){const el=$("din");if(!D){el.hidden=true;clearInterval(DI);return}
-  const k=Math.max(0,(D.son-Date.now())/1000);if(k<=0){D=null;el.hidden=true;clearInterval(DI);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}tost("Dinlenme bitti");return}
+const DK="fitness.dinlen";
+function dSakla(){try{D?localStorage.setItem(DK,JSON.stringify(D)):localStorage.removeItem(DK)}catch(e){}}
+function dinlen(sn){D={son:Date.now()+sn*1000,top:sn};dSakla();dCiz();clearInterval(DI);DI=setInterval(dCiz,250)}
+function dYukle(){try{const x=JSON.parse(localStorage.getItem(DK)||"null");if(x&&x.son>Date.now()&&aktif()){D=x;clearInterval(DI);DI=setInterval(dCiz,250);dCiz()}else localStorage.removeItem(DK)}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&D)dCiz()});
+function dCiz(){const el=$("din");if(!D){el.hidden=true;clearInterval(DI);dSakla();return}
+  const k=Math.max(0,(D.son-Date.now())/1000);if(k<=0){D=null;dSakla();el.hidden=true;clearInterval(DI);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}tost("Dinlenme bitti");return}
   const ks=Math.ceil(k);el.hidden=false;
   el.innerHTML=`<div><b>${Math.floor(ks/60)}:${pad(ks%60)}</b><span class="bar"><i style="width:${(k/D.top*100).toFixed(1)}%"></i></span><span style="font-size:14px">Dinlen</span><button data-a="d15">+15</button><button data-a="dgec">Geç</button></div>`}
 
@@ -1120,7 +1125,7 @@ document.addEventListener("click",async ev=>{
   if(a==="tamKapat")return tamKapat();
   if(a==="tamOnce"||a==="tamSonra"){if(!TAM)return;tamDur();const n=TAM.l.length;TAM.i=(TAM.i+(a==="tamSonra"?1:n-1))%n;tamGoster();return}
   if(a==="tamOynat"){if(TAMT){tamDur();return}b.textContent="■ Durdur";TAMT=setInterval(()=>{TAM.i=(TAM.i+1)%TAM.l.length;tamGoster()},900);return}
-  if(a==="d15"){if(D){D.son+=15000;D.top+=15;dCiz()}return}
+  if(a==="d15"){if(D){D.son+=15000;D.top+=15;dSakla();dCiz()}return}
   if(a==="dgec"){D=null;dCiz();return}
   if(a==="grp"){V.grp=b.dataset.g;ciz(true);return}
   if(a==="wuTik"||a==="wuKapat"||a==="wuAc"||a==="sgAc"){const d=gunBul(V.gun);if(!d)return;const W=wuDurum(d,gunSeansi(d.id));
@@ -1220,7 +1225,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
 document.addEventListener("focusin",ev=>{if(ev.target.id==="hedefGir"||(ev.target.dataset&&ev.target.dataset.f))ev.target.select()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")perdeKapat();if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("buyut")){ev.preventDefault();fotoAc(ev.target.dataset.k)}if(ev.key==="Enter"&&/^(gs|gs2|gt)$/.test(ev.target.id)){const b=document.querySelector('[data-a="giris"]');b&&b.click()}});
 
-if(V.yerel){gecis();gecis2();gecis3();gecis4();gecis5()}try{history.scrollRestoration="manual"}catch(e){}tarihceKur();ciz();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
+if(V.yerel){gecis();gecis2();gecis3();gecis4();gecis5()}try{history.scrollRestoration="manual"}catch(e){}tarihceKur();ciz();dYukle();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 fbBaslat();
 </script>
 </body></html>
