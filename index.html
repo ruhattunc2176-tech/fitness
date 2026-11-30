@@ -343,7 +343,7 @@ const LIB={
  legraise:{n:"Asılı bacak kaldırma",id:"Hanging_Leg_Raise",g:"karin",tip:"vucut",en:"hanging leg raise",ip:"Sallanmadan, karınla kaldır"}
 };
 const COP=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
-const SURUM="2026-11-28 20:18";
+const SURUM="2026-11-30 19:59";
 const surumYazi=()=>{const [g,sa]=SURUM.split(" ");const [y,m,d]=g.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})+" "+sa};
 const DMB=[1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40];
 const WD=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
@@ -785,8 +785,7 @@ function isinmaKart(d,s){const W=wuDurum(d,s),L=isinmaListe(d);
   if(W.kapali)return `<button class="k sat" data-a="wuAc"><span class="a"><b>Isınma</b><span>yaklaşık 8 dk · görmek için dokun</span></span></button>`;
   return `<section class="k wu"><div class="u"><b>Isınma</b><span>yaklaşık 8 dk</span></div>
    <div class="wl">${L.map(x=>`<div>${ISF[x[0]]?isfImg(x[0],ISF[x[0]]):isfBilgi(x[0])}<span>${esc(x[0])}</span><small>${esc(x[1])}</small></div>`).join("")}</div>
-   <div class="lb">İlk büyük hareketlerde ısınma seti de var; kilosu hareketin kartında yazıyor.</div>
-   <button class="btn ikincil" data-a="wuKapat">Gizle</button></section>`}
+      <button class="btn ikincil" data-a="wuKapat">Gizle</button></section>`}
 function sogumaKart(d,hepsiBitti){const W=V.wu||{},acik=W.sg==null?hepsiBitti:W.sg,G=gunGrup(d),L=G.flatMap(g=>G.length>=3?(g==="karin"?[]:(SOGU[g]||[]).slice(0,2)):(SOGU[g]||[]));
   if(!acik)return `<button class="k sat" data-a="sgAc"><span class="a"><b>Soğuma ve germe</b><span>isteğe bağlı · yaklaşık 5 dk · görmek için dokun</span></span></button>`;
   return `<section class="k wu"><div class="u"><b>Soğuma ve germe</b><span>isteğe bağlı</span></div>
@@ -819,7 +818,7 @@ function sAnt(){
      ${son?`<div class="gec">Geçen sefer: ${tip==="sure"?son.a.map(x=>x.r+" sn").join(", "):tip==="vucut"?son.a.map(x=>x.r).join(", ")+" tekrar":(son.a.every(x=>x.kg===son.a[0].kg)?`${yaz(son.a[0].kg)} kg × ${son.a.map(x=>x.r).join(", ")}`:son.a.map(x=>`${yaz(x.kg)}×${x.r}`).join(", ")+" kg")}</div>`:`<div class="gec">İlk kez yapıyorsun; rahat bir kiloyla başla.</div>`}
      ${TEK[e.k]?`<div class="isn tek"><b>Her sette iki ${TEK[e.k]}</b>1 set = önce sağ ${TEK[e.k]} ${esc(e.reps)} tekrar, hemen ardından sol ${TEK[e.k]}.</div>`:""}
      ${o.not&&!kay.length?`<div class="oner">${esc(o.not)}</div>`:""}
-     ${!kay.length?isinmaSeti(d,e,g.kg):""}
+     
      ${kay.map((x,j)=>`<div class="yset"><i>✓</i>${j+1}. set · ${setYazi(e.k,x)}${j===kay.length-1?`<button data-a="setsil">sil</button>`:""}</div>`).join("")}
      ${bitti?`<button class="btn yesil" data-a="sonraki">${d.ex.some(q=>!tamamMi(s,q))?"Sıradaki harekete geç":"Antrenmanı bitir"}</button><button class="btn ikincil" data-a="ekset">Bir set daha ekle</button>`
        :`<div class="akt"><span class="t">${kay.length+1}. set${e.sets>1?` / ${e.sets}`:""}</span>${satirKg}${satirR}<button class="btn" data-a="tamamla">Seti tamamla</button></div>`}
